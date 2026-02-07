@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduMaster - Advanced Learning Platform</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a0ca3;
+            --secondary: #4cc9f0;
+            --accent: #f72585;
+            --bg-body: #f0f2f5;
+            --bg-card: #ffffff;
+            --text-main: #2b2d42;
+            --text-light: #6c757d;
+            --success: #2ec4b6;
+            --danger: #e63946;
+            --warning: #ffb703;
+            --shadow: 0 8px 24px rgba(0,0,0,0.08);
+            --radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        
+        body { background-color: var(--bg-body); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+
+        /* --- NAVIGATION --- */
+        nav {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links { display: flex; gap: 25px; align-items: center; }
+        .nav-item { cursor: pointer; font-weight: 500; position: relative; transition: var(--transition); }
+        .nav-item:hover, .nav-item.active { color: var(--primary); }
+        .nav-item::after {
+            content: ''; position: absolute; width: 0; height: 2px; bottom: -4px; left: 0;
+            background: var(--primary); transition: var(--transition);
+        }
+        .nav-item:hover::after, .nav-item.active::after { width: 100%; }
+
+        .btn {
+            padding: 10px 28px; border-radius: 50px; border: none; cursor: pointer;
+            font-weight: 600; transition: var(--transition); font-size: 0.9rem;
+        }
+        .btn-primary { background: var(--primary); color: white; box-shadow: 0 4px 15px rgba(67, 97, 238, 0.3); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(67, 97, 238, 0.4); background: var(--primary-dark); }
+        .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background: var(--primary); color: white; }
+
+        /* --- VIEWS --- */
+        main { flex: 1; padding: 2rem 6%; position: relative; }
+        .view-section { display: none; animation: slideUp 0.5s ease forwards; }
+        .view-section.active { display: block; }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- AUTH --- */
+        .auth-wrapper {
+            max-width: 1000px; margin: 2rem auto; display: flex; background: white;
+            border-radius: 20px; overflow: hidden; box-shadow: var(--shadow); min-height: 550px;
+        }
+        .auth-visual {
+            flex: 1; background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            color: white; padding: 3rem; text-align: center; position: relative; overflow: hidden;
+        }
+        .auth-visual i { font-size: 8rem; opacity: 0.2; position: absolute; top: 20px; left: 20px; }
+        .auth-form-box { flex: 1; padding: 3rem; display: flex; flex-direction: column; justify-content: center; }
+        
+        .input-group { margin-bottom: 1.2rem; position: relative; }
+        .input-group label { display: block; margin-bottom: 5px; font-size: 0.85rem; color: var(--text-light); font-weight: 500; }
+        .input-group input {
+            width: 100%; padding: 12px 15px 12px 40px; border: 1px solid #e1e5eb;
+            border-radius: 8px; font-size: 0.95rem; transition: var(--transition);
+        }
+        .input-group i { position: absolute; left: 15px; top: 38px; color: var(--text-light); }
+        .input-group input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.1); }
+        
+        .error-msg { color: var(--danger); font-size: 0.8rem; margin-top: 5px; display: none; }
+
+        /* --- DASHBOARD --- */
+        .dash-header { display: flex; justify-content: space-between; align-items: end; margin-bottom: 2rem; border-bottom: 2px solid #eee; padding-bottom: 1rem; }
+        .dash-welcome h1 { font-size: 1.8rem; margin-bottom: 5px; }
+        
+        .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin-bottom: 3rem; }
+        .stat-card {
+            background: white; padding: 1.5rem; border-radius: var(--radius); box-shadow: var(--shadow);
+            display: flex; align-items: center; gap: 1.5rem; transition: var(--transition);
+        }
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-icon {
+            width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; color: white;
+        }
+        
+        /* Progress Circle */
+        .progress-container { position: relative; width: 120px; height: 120px; border-radius: 50%; background: #eee; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem auto;}
+        .progress-container svg { position: absolute; width: 100%; height: 100%; transform: rotate(-90deg); }
+        .progress-container circle { fill: none; stroke-width: 8; stroke-linecap: round; }
+        .progress-bg { stroke: #e6e6e6; }
+        .progress-bar { stroke: var(--success); stroke-dasharray: 314; stroke-dashoffset: 314; transition: stroke-dashoffset 1s ease; }
+        .progress-text { font-weight: 700; font-size: 1.2rem; color: var(--text-main); }
+
+        /* --- COURSES GRID --- */
+        .section-title { font-size: 1.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px; }
+        .section-title i { color: var(--primary); }
+        
+        .course-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; }
+        .course-card {
+            background: white; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
+            transition: var(--transition); cursor: pointer; position: relative; border: 1px solid #eee;
+        }
+        .course-card:hover { transform: translateY(-10px); box-shadow: 0 15px 30px rgba(0,0,0,0.12); }
+        .course-img { height: 160px; background-size: cover; background-position: center; position: relative; }
+        .course-badge {
+            position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.7); color: white;
+            padding: 4px 10px; border-radius: 4px; font-size: 0.75rem; display: flex; align-items: center; gap: 5px;
+        }
+        .course-info { padding: 1.5rem; }
+        .course-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; }
+        
+        .progress-track { width: 100%; height: 6px; background: #eee; border-radius: 3px; margin-top: 15px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 1s ease; }
+
+        /* --- SUBJECT DETAIL --- */
+        .subject-hero {
+            height: 250px; border-radius: var(--radius); background-size: cover; background-position: center;
+            position: relative; display: flex; align-items: flex-end; padding: 2rem; margin-bottom: 2rem;
+            box-shadow: var(--shadow); color: white;
+        }
+        .subject-hero::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent); border-radius: var(--radius);
+        }
+        .hero-content { position: relative; z-index: 2; width: 100%; display: flex; justify-content: space-between; align-items: flex-end; }
+        
+        .learning-layout { display: grid; grid-template-columns: 280px 1fr; gap: 2rem; }
+        
+        .sidebar { background: white; padding: 1.5rem; border-radius: var(--radius); height: fit-content; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .topic-list { list-style: none; margin-top: 1rem; }
+        .topic-item {
+            padding: 12px 15px; border-radius: 8px; cursor: pointer; margin-bottom: 5px;
+            display: flex; align-items: center; gap: 10px; transition: var(--transition); color: var(--text-light);
+        }
+        .topic-item:hover { background: #f8f9fa; color: var(--primary); }
+        .topic-item.active { background: rgba(67, 97, 238, 0.1); color: var(--primary); font-weight: 600; }
+        .topic-item.read i { color: var(--success); }
+        
+        .main-content { background: white; padding: 2.5rem; border-radius: var(--radius); box-shadow: 0 4px 15px rgba(0,0,0,0.05); min-height: 500px; }
+        
+        .content-tab-btn {
+            background: transparent; border: none; padding: 10px 20px; font-size: 1rem;
+            color: var(--text-light); cursor: pointer; border-bottom: 3px solid transparent; font-weight: 600;
+        }
+        .content-tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+        
+        .note-text h3 { color: var(--primary); margin: 20px 0 10px 0; }
+        .note-text p { line-height: 1.7; margin-bottom: 15px; color: #444; }
+        .mark-read-btn {
+            background: var(--success); color: white; border: none; padding: 8px 20px;
+            border-radius: 6px; cursor: pointer; font-size: 0.85rem; margin-top: 20px;
+            transition: var(--transition); display: inline-flex; align-items: center; gap: 5px;
+        }
+        .mark-read-btn:hover { background: #259c90; }
+        .mark-read-btn.disabled { background: #ccc; cursor: not-allowed; }
+
+        /* Quiz Styles */
+        .quiz-container { padding-top: 10px; }
+        .q-card { border: 1px solid #eee; border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem; }
+        .q-header { font-weight: 600; margin-bottom: 15px; font-size: 1.05rem; }
+        .q-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .q-option {
+            padding: 10px 15px; border: 1px solid #e0e0e0; border-radius: 8px; cursor: pointer;
+            transition: var(--transition);
+        }
+        .q-option:hover { background: #f8f9fa; border-color: var(--primary); }
+        .q-option.selected { background: var(--primary); color: white; border-color: var(--primary); }
+        .q-option.correct { background: var(--success); color: white; border-color: var(--success); }
+        .q-option.wrong { background: var(--danger); color: white; border-color: var(--danger); }
+
+        /* Toast */
+        #toast-container { position: fixed; bottom: 30px; right: 30px; z-index: 2000; }
+        .toast {
+            background: #333; color: white; padding: 15px 25px; border-radius: 8px;
+            margin-top: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            display: flex; align-items: center; gap: 12px; animation: slideLeft 0.3s ease;
+        }
+        .toast.success { border-left: 5px solid var(--success); }
+        .toast.error { border-left: 5px solid var(--danger); }
+        @keyframes slideLeft { from { transform: translateX(100%); } to { transform: translateX(0); } }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .auth-wrapper { flex-direction: column; }
+            .auth-visual { display: none; }
+            .learning-layout { grid-template-columns: 1fr; }
+            .q-options { grid-template-columns: 1fr; }
+            .stats-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="logo">
+            <i class="fas fa-atom"></i> EduMaster
+        </div>
+        <div class="nav-links">
+            <span class="nav-item" id="nav-home" onclick="app.router('home')">Home</span>
+            <span class="nav-item" id="nav-dash" onclick="app.router('dashboard')" style="display:none;">Dashboard</span>
+            <button class="btn btn-outline" id="btn-login" onclick="app.router('login')">Log In</button>
+            <button class="btn btn-primary" id="btn-signup" onclick="app.router('signup')">Sign Up</button>
+            <button class="btn btn-primary" id="btn-logout" onclick="app.logout()" style="display:none;">Logout</button>
+        </div>
+    </nav>
+
+    <main>
+        <!-- LOGIN VIEW -->
+        <section id="view-login" class="view-section">
+            <div class="auth-wrapper">
+                <div class="auth-visual">
+                    <i class="fas fa-lock"></i>
+                    <h2>Welcome Back!</h2>
+                    <p style="margin-top: 10px; opacity: 0.8;">Secure access to your personalized learning dashboard.</p>
+                </div>
+                <div class="auth-form-box">
+                    <h2 style="margin-bottom: 20px;">Student Login</h2>
+                    <form onsubmit="app.handleLogin(event)">
+                        <div class="input-group">
+                            <label>Email Address</label>
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" id="login-email" placeholder="Enter your email" required>
+                            <div class="error-msg" id="login-email-error">Invalid email format</div>
+                        </div>
+                        <div class="input-group">
+                            <label>Password</label>
+                            <i class="fas fa-key"></i>
+                            <input type="password" id="login-password" placeholder="Enter password" required>
+                            <div class="error-msg" id="login-pass-error">Incorrect password</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">Secure Login</button>
+                    </form>
+                    <p style="margin-top: 20px; text-align: center; font-size: 0.9rem;">
+                        New student? <span style="color: var(--primary); cursor: pointer; font-weight: 600;" onclick="app.router('signup')">Create Account</span>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SIGNUP VIEW -->
+        <section id="view-signup" class="view-section">
+            <div class="auth-wrapper">
+                <div class="auth-visual" style="background: linear-gradient(135deg, var(--accent), #b5179e);">
+                    <i class="fas fa-user-plus"></i>
+                    <h2>Join EduMaster</h2>
+                    <p style="margin-top: 10px; opacity: 0.8;">Start your journey towards academic excellence today.</p>
+                </div>
+                <div class="auth-form-box">
+                    <h2 style="margin-bottom: 20px;">Student Registration</h2>
+                    <form onsubmit="app.handleSignup(event)">
+                        <div class="input-group">
+                            <label>Full Name</label>
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="reg-name" placeholder="John Doe" required minlength="3">
+                        </div>
+                        <div class="input-group">
+                            <label>Email Address</label>
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" id="reg-email" placeholder="student@example.com" required>
+                            <div class="error-msg" id="reg-email-error">Invalid email format</div>
+                        </div>
+                        <div class="input-group">
+                            <label>Password</label>
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="reg-pass" placeholder="Create a strong password" required minlength="6">
+                            <div class="error-msg" id="reg-pass-error">Must be at least 6 characters</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">Sign Up Securely</button>
+                    </form>
+                    <p style="margin-top: 20px; text-align: center; font-size: 0.9rem;">
+                        Already have an account? <span style="color: var(--primary); cursor: pointer; font-weight: 600;" onclick="app.router('login')">Log In</span>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- DASHBOARD VIEW -->
+        <section id="view-dashboard" class="view-section">
+            <div class="dash-header">
+                <div class="dash-welcome">
+                    <h1 id="dash-welcome-text">Hello, Student!</h1>
+                    <p style="color: var(--text-light);">Track your progress and continue learning.</p>
+                </div>
+                <div class="progress-container" style="width: 80px; height: 80px;">
+                    <svg><circle class="progress-bg" cx="40" cy="40" r="35"></circle><circle class="progress-bar" id="total-progress" cx="40" cy="40" r="35"></circle></svg>
+                    <div class="progress-text" style="font-size: 0.9rem;" id="total-progress-text">0%</div>
+                </div>
+            </div>
+
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: var(--primary);"><i class="fas fa-book"></i></div>
+                    <div>
+                        <h3 id="stat-topics">0/12</h3>
+                        <p style="color: var(--text-light); font-size: 0.9rem;">Topics Read</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: var(--accent);"><i class="fas fa-pen-fancy"></i></div>
+                    <div>
+                        <h3 id="stat-quizzes">0/40</h3>
+                        <p style="color: var(--text-light); font-size: 0.9rem;">Questions Answered</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: var(--success);"><i class="fas fa-trophy"></i></div>
+                    <div>
+                        <h3 id="stat-avg">0%</h3>
+                        <p style="color: var(--text-light); font-size: 0.9rem;">Accuracy Score</p>
+                    </div>
+                </div>
+            </div>
+
+            <h2 class="section-title">My Subjects</h2>
+            <div class="course-grid" id="dash-course-list">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- COURSE LIST VIEW (Home) -->
+        <section id="view-courses" class="view-section">
+            <h2 class="section-title"><i class="fas fa-layer-group"></i> Available Subjects</h2>
+            <div class="course-grid" id="course-list-all">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- SUBJECT DETAIL VIEW -->
+        <section id="view-subject" class="view-section">
+            <div class="subject-hero" id="subject-hero-img">
+                <div class="hero-content">
+                    <div>
+                        <button class="btn" style="background: rgba(255,255,255,0.2); color: white; margin-bottom: 10px; border: 1px solid white;" onclick="app.goBack()">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                        <h1 id="subject-title" style="font-size: 2.5rem;">Subject Name</h1>
+                    </div>
+                    <div style="text-align: right;">
+                        <span style="font-size: 3rem; opacity: 0.8;" id="subject-icon-lg"><i class="fas fa-atom"></i></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="learning-layout">
+                <aside class="sidebar">
+                    <h4 style="text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px; color: var(--text-light);">Modules</h4>
+                    <ul class="topic-list" id="topic-list">
+                        <!-- Populated JS -->
+                    </ul>
+                    <hr style="margin: 20px 0; border: 0; border-top: 1px solid #eee;">
+                    <div style="padding: 10px; background: #f8f9fa; border-radius: 8px;">
+                        <p style="font-size: 0.8rem; margin-bottom: 5px;">Subject Progress</p>
+                        <div class="progress-track" style="height: 8px; margin-top: 0;"><div class="progress-fill" id="sub-progress-fill" style="width: 0%"></div></div>
+                        <p style="font-size: 0.8rem; text-align: right; margin-top: 5px;" id="sub-progress-text">0%</p>
+                    </div>
+                </aside>
+
+                <article class="main-content">
+                    <div style="display: flex; border-bottom: 1px solid #eee; margin-bottom: 20px;">
+                        <button class="content-tab-btn active" onclick="app.switchContent('notes', this)"><i class="fas fa-book-open"></i> Notes</button>
+                        <button class="content-tab-btn" onclick="app.switchContent('quiz', this)"><i class="fas fa-tasks"></i> Practice (10 Qs)</button>
+                    </div>
+
+                    <!-- Notes Area -->
+                    <div id="area-notes">
+                        <div class="note-text" id="note-content">
+                            <p>Select a topic from the sidebar to begin reading.</p>
+                        </div>
+                    </div>
+
+                    <!-- Quiz Area -->
+                    <div id="area-quiz" style="display: none;">
+                        <div id="quiz-wrapper">
+                            <!-- Questions Injected Here -->
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <div id="toast-container"></div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- DATASET ---
+        const subjectsData = {
+            physics: {
+                id: 'physics',
+                name: 'Physics',
+                icon: 'fa-atom',
+                img: 'https://picsum.photos/seed/physics_lab/800/400',
+                topics: [
+                    { 
+                        id: 'p_t1', title: 'Kinematics', 
+                        content: '<h3>Kinematics</h3><p>Kinematics is the branch of classical mechanics that describes the motion of points, bodies (objects), and systems of bodies (groups of objects) without considering the forces that cause them to move.</p><p>Key equations involve velocity (v = d/t) and acceleration (a = Δv/Δt).</p>' 
+                    },
+                    { 
+                        id: 'p_t2', title: 'Newton\'s Laws', 
+                        content: '<h3>Newton\'s Laws of Motion</h3><p><strong>1st Law:</strong> An object at rest stays at rest and an object in motion stays in motion with the same speed and in the same direction unless acted upon by an unbalanced force.</p><p><strong>2nd Law:</strong> Force equals mass times acceleration (F=ma).</p><p><strong>3rd Law:</strong> For every action, there is an equal and opposite reaction.</p>' 
+                    },
+                    { 
+                        id: 'p_t3', title: 'Thermodynamics', 
+                        content: '<h3>Thermodynamics</h3><p>The branch of physics that deals with the relationships between heat and other forms of energy.</p><p>The Zeroth Law defines thermal equilibrium. The First Law is conservation of energy. The Second Law introduces entropy.</p>' 
+                    }
+                ],
+                quiz: [
+                    { q: "What is the SI unit of Force?", o: ["Joule", "Newton", "Watt", "Pascal"], a: 1 },
+                    { q: "Velocity is a ____ quantity.", o: ["Scalar", "Vector", "Tensor", "Constant"], a: 1 },
+                    { q: "Which law explains the recoil of a gun?", o: ["1st Law", "2nd Law", "3rd Law", "Gravitation"], a: 2 },
+                    { q: "Energy cannot be created or destroyed is the:", o: ["1st Law of Thermo", "2nd Law of Thermo", "Law of Inertia", "Archimedes' Principle"], a: 0 },
+                    { q: "The acceleration due to gravity on Earth is approx:", o: ["9.8 m/s^2", "10.8 m/s^2", "8.8 m/s^2", "9.8 km/s^2"], a: 0 },
+                    { q: "What type of wave is sound?", o: ["Transverse", "Longitudinal", "Electromagnetic", "Light"], a: 1 },
+                    { q: "Formula for Kinetic Energy is:", o: ["mgh", "1/2 mv^2", "mv", "ma"], a: 1 },
+                    { q: "Which particle has a negative charge?", o: ["Proton", "Neutron", "Electron", "Photon"], a: 2 },
+                    { q: "Absolute Zero corresponds to:", o: ["0°C", "-273°C", "273 K", "100°C"], a: 1 },
+                    { q: "Unit of electric resistance is:", o: ["Ampere", "Volt", "Ohm", "Coulomb"], a: 2 }
+                ]
+            },
+            chemistry: {
+                id: 'chemistry',
+                name: 'Chemistry',
+                icon: 'fa-flask',
+                img: 'https://picsum.photos/seed/chemistry_beakers/800/400',
+                topics: [
+                    { 
+                        id: 'c_t1', title: 'Atomic Structure', 
+                        content: '<h3>Atomic Structure</h3><p>An atom is the smallest unit of ordinary matter that forms a chemical element. Every solid, liquid, gas, and plasma is composed of neutral or ionized atoms.</p><p>It consists of a nucleus (protons and neutrons) and electrons orbiting in shells.</p>' 
+                    },
+                    { 
+                        id: 'c_t2', title: 'Periodic Table', 
+                        content: '<h3>The Periodic Table</h3><p>A tabular display of the chemical elements, arranged by atomic number, electron configuration, and recurring chemical properties.</p><p>Elements in the same group (column) have similar properties.</p>' 
+                    },
+                    { 
+                        id: 'c_t3', title: 'Organic Chemistry', 
+                        content: '<h3>Organic Chemistry Basics</h3><p>The study of the structure, properties, composition, reactions, and preparation of carbon-containing compounds.</p><p>Hydrocarbons (Alkanes, Alkenes, Alkynes) are the foundation.</p>' 
+                    }
+                ],
+                quiz: [
+                    { q: "Most abundant gas in atmosphere?", o: ["Oxygen", "Nitrogen", "CO2", "Argon"], a: 1 },
+                    { q: "Symbol for Gold is:", o: ["Ag", "Au", "Fe", "Pb"], a: 1 },
+                    { q: "pH of pure water is:", o: ["0", "7", "14", "5"], a: 1 },
+                    { q: "What is the chemical formula of Salt?", o: ["NaCl", "KCl", "CaCl", "MgCl"], a: 0 },
+                    { q: "Which element is a liquid at room temp?", o: ["Oxygen", "Mercury", "Iron", "Helium"], a: 1 },
+                    { q: "Number of valence electrons in Carbon:", o: ["2", "3", "4", "5"], a: 2 },
+                    { q: "Avogadro\'s number is approx:", o: ["6.022 x 10^23", "3.14", "9.8", "100"], a: 0 },
+                    { q: "Bonding in NaCl is:", o: ["Covalent", "Ionic", "Metallic", "Van der Waals"], a: 1 },
+                    { q: "Acids taste:", o: ["Bitter", "Sweet", "Sour", "Salty"], a: 2 },
+                    { q: "Main gas in LPG is:", o: ["Methane", "Propane/Butane", "Hydrogen", "Nitrogen"], a: 1 }
+                ]
+            },
+            maths: {
+                id: 'maths',
+                name: 'Mathematics',
+                icon: 'fa-square-root-variable',
+                img: 'https://picsum.photos/seed/math_formulas/800/400',
+                topics: [
+                    { 
+                        id: 'm_t1', title: 'Algebra', 
+                        content: '<h3>Algebra</h3><p>Algebra is a branch of mathematics dealing with symbols and the rules for manipulating those symbols.</p><p>It unifies polynomials, equations, and functions into a framework to solve for unknowns.</p>' 
+                    },
+                    { 
+                        id: 'm_t2', title: 'Calculus', 
+                        content: '<h3>Calculus</h3><p>The mathematical study of continuous change. It has two major branches: Differential Calculus (concerning instantaneous rates of change and slopes of curves) and Integral Calculus (concerning accumulation of quantities and areas under curves).</p>' 
+                    },
+                    { 
+                        id: 'm_t3', title: 'Geometry', 
+                        content: '<h3>Geometry</h3><p>Geometry is a branch of mathematics concerned with questions of shape, size, relative position of figures, and the properties of space.</p>' 
+                    }
+                ],
+                quiz: [
+                    { q: "Value of Pi (approx)?", o: ["3.14", "3.41", "2.14", "4.14"], a: 0 },
+                    { q: "Solve for x: 2x = 10", o: ["2", "5", "10", "20"], a: 1 },
+                    { q: "Derivative of x^2 is:", o: ["x", "2", "2x", "x^2"], a: 2 },
+                    { q: "Sum of angles in a triangle:", o: ["180", "360", "90", "270"], a: 0 },
+                    { q: "Log base 10 of 100 is:", o: ["1", "2", "10", "100"], a: 1 },
+                    { q: "What is a prime number?", o: ["Divisible by 2", "Divisible by 1 and itself", "Divisible by 3", "Even number"], a: 1 },
+                    { q: "Integration is opposite of:", o: ["Addition", "Differentiation", "Multiplication", "Subtraction"], a: 1 },
+                    { q: "Sin^2(x) + Cos^2(x) = ?", o: ["0", "1", "Tan(x)", "2"], a: 1 },
+                    { q: "Gradient of y = mx + c is:", o: ["c", "x", "m", "y"], a: 2 },
+                    { q: "0! (Factorial) equals:", o: ["0", "1", "Undefined", "Infinite"], a: 1 }
+                ]
+            },
+            biology: {
+                id: 'biology',
+                name: 'Biology',
+                icon: 'fa-dna',
+                img: 'https://picsum.photos/seed/biology_cell/800/400',
+                topics: [
+                    { 
+                        id: 'b_t1', title: 'Cell Theory', 
+                        content: '<h3>Cell Theory</h3><p>In biology, cell theory is a scientific theory first formulated in the nineteenth century, that living organisms are made up of cells, that they are the basic structural/organizational unit of all organisms, and that all cells come from pre-existing cells.</p>' 
+                    },
+                    { 
+                        id: 'b_t2', title: 'Genetics', 
+                        content: '<h3>Genetics</h3><p>A branch of biology concerned with the study of genes, genetic variation, and heredity in organisms.</p><p>Gregor Mendel is considered the father of genetics.</p>' 
+                    },
+                    { 
+                        id: 'b_t3', title: 'Human Anatomy', 
+                        content: '<h3>Human Anatomy</h3><p>The scientific study of the morphology of the adult human. It is subdivided into gross anatomy and microscopic anatomy.</p>' 
+                    }
+                ],
+                quiz: [
+                    { q: "Powerhouse of the cell?", o: ["Nucleus", "Ribosome", "Mitochondria", "Lysosome"], a: 2 },
+                    { q: "Which blood cells carry oxygen?", o: ["WBC", "Platelets", "Plasma", "RBC"], a: 3 },
+                    { q: "DNA stands for:", o: ["Dioxyribo Nucleic Acid", "Deoxyribo Nucleic Acid", "Diribo Nucleic Acid", "None"], a: 1 },
+                    { q: "Basic unit of life:", o: ["Tissue", "Organ", "Cell", "Organism"], a: 2 },
+                    { q: "Photosynthesis occurs in:", o: ["Mitochondria", "Chloroplast", "Nucleus", "Ribosome"], a: 1 },
+                    { q: "Father of Taxonomy:", o: ["Darwin", "Mendel", "Linnaeus", "Pasteur"], a: 2 },
+                    { q: "Longest bone in human body:", o: ["Femur", "Humerus", "Tibia", "Fibula"], a: 0 },
+                    { q: "Enzymes are:", o: ["Carbohydrates", "Proteins", "Fats", "Vitamins"], a: 1 },
+                    { q: "Normal human body temp is:", o: ["35°C", "37°C", "39°C", "40°C"], a: 1 },
+                    { q: "Brain is protected by:", o: ["Skull", "Ribs", "Pelvis", "Vertebrae"], a: 0 }
+                ]
+            }
+        };
+
+        // --- APP LOGIC ---
+        const app = {
+            user: null,
+            activeSubject: null,
+            activeTopic: null,
+            
+            // Progress State: { 'physics': { topicsRead: 2, quizScore: 5, totalQs: 10 } }
+            progress: JSON.parse(localStorage.getItem('eduProgress')) || {},
+
+            init: () => {
+                const storedUser = localStorage.getItem('eduUser');
+                if (storedUser) {
+                    app.user = JSON.parse(storedUser);
+                    app.updateNav(true);
+                    app.router('dashboard');
+                } else {
+                    app.updateNav(false);
+                    app.router('courses'); // Default Landing
+                }
+            },
+
+            router: (view) => {
+                document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+                
+                if (view === 'home') view = app.user ? 'dashboard' : 'courses';
+                
+                document.getElementById(`view-${view}`).classList.add('active');
+                
+                if (view === 'dashboard') app.renderDashboard();
+                if (view === 'courses') app.renderCourseList();
+            },
+
+            // --- AUTH ---
+            handleLogin: (e) => {
+                e.preventDefault();
+                const email = document.getElementById('login-email').value;
+                const pass = document.getElementById('login-password').value;
+
+                // Secure Validation
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(email)) {
+                    app.showError('login-email-error', true);
+                    return;
+                }
+                app.showError('login-email-error', false);
+
+                if (pass.length < 6) {
+                    app.showError('login-pass-error', true);
+                    return;
+                }
+                app.showError('login-pass-error', false);
+
+                // Simulate login
+                app.user = { name: email.split('@')[0], email: email };
+                localStorage.setItem('eduUser', JSON.stringify(app.user));
+                app.showToast('Secure Login Successful', 'success');
+                app.updateNav(true);
+                app.router('dashboard');
+            },
+
+            handleSignup: (e) => {
+                e.preventDefault();
+                const name = document.getElementById('reg-name').value;
+                const email = document.getElementById('reg-email').value;
+                const pass = document.getElementById('reg-pass').value;
+
+                if (name.length < 3) return; 
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(email)) { app.showError('reg-email-error', true); return; }
+                app.showError('reg-email-error', false);
+                if (pass.length < 6) { app.showError('reg-pass-error', true); return; }
+                app.showError('reg-pass-error', false);
+
+                app.user = { name: name, email: email };
+                localStorage.setItem('eduUser', JSON.stringify(app.user));
+                app.showToast('Account Created Successfully', 'success');
+                app.updateNav(true);
+                app.router('dashboard');
+            },
+
+            logout: () => {
+                app.user = null;
+                localStorage.removeItem('eduUser');
+                // Note: We keep progress in localStorage as requested
+                app.updateNav(false);
+                app.showToast('Logged Out', 'success');
+                app.router('login');
+            },
+
+            showError: (id, show) => {
+                document.getElementById(id).style.display = show ? 'block' : 'none';
+            },
+
+            updateNav: (isLoggedIn) => {
+                document.getElementById('nav-home').style.display = isLoggedIn ? 'none' : 'block';
+                document.getElementById('nav-dash').style.display = isLoggedIn ? 'block' : 'none';
+                document.getElementById('btn-login').style.display = isLoggedIn ? 'none' : 'block';
+                document.getElementById('btn-signup').style.display = isLoggedIn ? 'none' : 'block';
+                document.getElementById('btn-logout').style.display = isLoggedIn ? 'block' : 'none';
+            },
+
+            // --- DASHBOARD & RENDERING ---
+            renderDashboard: () => {
+                document.getElementById('dash-welcome-text').innerText = `Hello, ${app.user.name}!`;
+                
+                let totalTopics = 0;
+                let topicsRead = 0;
+                let totalQs = 0;
+                let qsAnswered = 0;
+
+                const list = document.getElementById('dash-course-list');
+                list.innerHTML = '';
+
+                Object.values(subjectsData).forEach(sub => {
+                    const subProg = app.progress[sub.id] || { topicsRead: [], quizAnswered: {} };
+                    const tCount = sub.topics.length;
+                    const qCount = sub.quiz.length;
+                    
+                    const tReadCount = subProg.topicsRead.length;
+                    // Count unique answered questions
+                    const qAnsCount = Object.keys(subProg.quizAnswered).length;
+
+                    totalTopics += tCount;
+                    topicsRead += tReadCount;
+                    totalQs += qCount;
+                    qsAnswered += qAnsCount;
+
+                    // Calculate Subject Percentage: (Topics% + Quiz%) / 2
+                    const tPercent = (tReadCount / tCount) * 100;
+                    const qPercent = (qAnsCount / qCount) * 100;
+                    const overallPercent = Math.round((tPercent + qPercent) / 2);
+
+                    list.innerHTML += `
+                        <div class="course-card" onclick="app.openSubject('${sub.id}')">
+                            <div class="course-img" style="background-image: url('${sub.img}')">
+                                <div class="course-badge"><i class="fas fa-book"></i> ${tCount} Topics</div>
+                            </div>
+                            <div class="course-info">
+                                <div class="course-title">${sub.name}</div>
+                                <p style="color:var(--text-light); font-size:0.9rem;">${qCount} Practice Questions</p>
+                                <div class="progress-track">
+                                    <div class="progress-fill" style="width: ${overallPercent}%"></div>
+                                </div>
+                                <p style="font-size:0.8rem; text-align:right; margin-top:5px; color:var(--primary);">${overallPercent}% Complete</p>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                // Update Stats
+                document.getElementById('stat-topics').innerText = `${topicsRead}/${totalTopics}`;
+                document.getElementById('stat-quizzes').innerText = `${qsAnswered}/${totalQs}`;
+                
+                // Update Circle Progress (Average)
+                const avgProgress = Math.round(((topicsRead/totalTopics) + (qsAnswered/totalQs))/2 * 100);
+                const offset = 314 - (314 * avgProgress) / 100;
+                document.getElementById('total-progress').style.strokeDashoffset = offset;
+                document.getElementById('total-progress-text').innerText = `${isNaN(avgProgress)?0:avgProgress}%`;
+            },
+
+            renderCourseList: () => {
+                const list = document.getElementById('course-list-all');
+                list.innerHTML = '';
+                Object.values(subjectsData).forEach(sub => {
+                    list.innerHTML += `
+                        <div class="course-card" onclick="app.openSubject('${sub.id}')">
+                            <div class="course-img" style="background-image: url('${sub.img}')"></div>
+                            <div class="course-info">
+                                <div class="course-title">${sub.name}</div>
+                                <p style="color:var(--text-light);">Comprehensive notes & quizzes</p>
+                            </div>
+                        </div>
+                    `;
+                });
+            },
+
+            // --- SUBJECT DETAILS ---
+            openSubject: (id) => {
+                const sub = subjectsData[id];
+                app.activeSubject = sub;
+                
+                // Update UI
+                document.getElementById('subject-hero-img').style.backgroundImage = `url('${sub.img}')`;
+                document.getElementById('subject-title').innerText = sub.name;
+                document.getElementById('subject-icon-lg').innerHTML = `<i class="fas ${sub.icon}"></i>`;
+                
+                // Render Sidebar Topics
+                const list = document.getElementById('topic-list');
+                list.innerHTML = '';
+                sub.topics.forEach((t, idx) => {
+                    const isRead = (app.progress[id]?.topicsRead || []).includes(t.id);
+                    list.innerHTML += `
+                        <li class="topic-item ${isRead ? 'read' : ''}" onclick="app.loadTopic('${t.id}', this)">
+                            <i class="fas ${isRead ? 'fa-check-circle' : 'fa-circle'}"></i> ${t.title}
+                        </li>
+                    `;
+                });
+
+                // Render Quiz
+                app.renderQuiz(sub);
+
+                // Update Subject Progress Bar
+                app.updateSubProgress(id);
+
+                // Reset to notes tab and load first topic
+                document.querySelector('.content-tab-btn').click(); 
+                app.loadTopic(sub.topics[0].id, list.children[0]);
+
+                app.router('subject');
+            },
+
+            loadTopic: (topicId, el) => {
+                app.activeTopic = app.activeSubject.topics.find(t => t.id === topicId);
+                
+                // Highlight sidebar
+                document.querySelectorAll('.topic-item').forEach(i => i.classList.remove('active'));
+                if(el) el.classList.add('active');
+
+                // Inject Content
+                const contentDiv = document.getElementById('note-content');
+                const prog = app.progress[app.activeSubject.id] || { topicsRead: [] };
+                const isRead = prog.topicsRead.includes(topicId);
+
+                contentDiv.innerHTML = `
+                    ${app.activeTopic.content}
+                    <button class="mark-read-btn ${isRead ? 'disabled' : ''}" onclick="app.markTopicRead('${topicId}', this)">
+                        ${isRead ? '<i class="fas fa-check"></i> Completed' : '<i class="fas fa-bookmark"></i> Mark as Read'}
+                    </button>
+                `;
+            },
+
+            markTopicRead: (tid, btn) => {
+                if (!app.progress[app.activeSubject.id]) app.progress[app.activeSubject.id] = { topicsRead: [], quizAnswered: {} };
+                
+                if (!app.progress[app.activeSubject.id].topicsRead.includes(tid)) {
+                    app.progress[app.activeSubject.id].topicsRead.push(tid);
+                    localStorage.setItem('eduProgress', JSON.stringify(app.progress));
+                    
+                    // Visual Update
+                    btn.innerHTML = '<i class="fas fa-check"></i> Completed';
+                    btn.classList.add('disabled');
+                    
+                    // Update Sidebar Icon
+                    const allItems = document.querySelectorAll('.topic-item');
+                    // Find current active item and update icon
+                    allItems.forEach(item => {
+                        if(item.classList.contains('active')) {
+                            item.classList.add('read');
+                            item.querySelector('i').className = 'fas fa-check-circle';
+                        }
+                    });
+
+                    app.updateSubProgress(app.activeSubject.id);
+                    app.showToast('Topic Completed!', 'success');
+                }
+            },
+
+            updateSubProgress: (subId) => {
+                const prog = app.progress[subId] || { topicsRead: [], quizAnswered: {} };
+                const sub = subjectsData[subId];
+                const tPercent = (prog.topicsRead.length / sub.topics.length) * 100;
+                const qPercent = (Object.keys(prog.quizAnswered).length / sub.quiz.length) * 100;
+                const final = Math.round((tPercent + qPercent) / 2);
+
+                document.getElementById('sub-progress-fill').style.width = `${final}%`;
+                document.getElementById('sub-progress-text').innerText = `${final}%`;
+            },
+
+            renderQuiz: (sub) => {
+                const wrapper = document.getElementById('quiz-wrapper');
+                wrapper.innerHTML = '';
+                const prog = app.progress[sub.id]?.quizAnswered || {};
+
+                sub.quiz.forEach((q, idx) => {
+                    let optionsHTML = '';
+                    q.o.forEach((opt, optIdx) => {
+                        let classStr = 'q-option';
+                        // If answered, show state
+                        if (prog[idx] !== undefined) {
+                            classStr += ' no-hover'; // Disable hover
+                            if (optIdx === q.a) classStr += ' correct'; // Always show correct
+                            if (optIdx === prog[idx] && optIdx !== q.a) classStr += ' wrong'; // Show wrong if user picked it
+                            if (optIdx === prog[idx] && optIdx === q.a) classStr += ' selected correct'; // Highlight user success
+                        }
+                        optionsHTML += `<div class="${classStr}" onclick="app.answerQuiz(${idx}, ${optIdx}, ${q.a}, this)">${opt}</div>`;
+                    });
+
+                    wrapper.innerHTML += `
+                        <div class="q-card">
+                            <div class="q-header">Q${idx + 1}: ${q.q}</div>
+                            <div class="q-options" id="q-opts-${idx}">${optionsHTML}</div>
+                            ${prog[idx] !== undefined ? '<div style="margin-top:10px; font-size:0.9rem; color:#666;">Answered</div>' : ''}
+                        </div>
+                    `;
+                });
+            },
+
+            answerQuiz: (qIdx, optIdx, correctIdx, el) => {
+                if (!app.progress[app.activeSubject.id]) app.progress[app.activeSubject.id] = { topicsRead: [], quizAnswered: {} };
+                
+                // Prevent re-answering
+                if (app.progress[app.activeSubject.id].quizAnswered[qIdx] !== undefined) return;
+
+                // Save answer
+                app.progress[app.activeSubject.id].quizAnswered[qIdx] = optIdx;
+                localStorage.setItem('eduProgress', JSON.stringify(app.progress));
+
+                // Update UI immediately
+                const parent = document.getElementById(`q-opts-${qIdx}`);
+                const children = parent.children;
+                
+                for (let i = 0; i < children.length; i++) {
+                    children[i].classList.add('no-hover');
+                    if (i === correctIdx) children[i].classList.add('correct');
+                    if (i === optIdx && i !== correctIdx) children[i].classList.add('wrong');
+                }
+
+                // Add "Answered" tag
+                const card = parent.parentElement;
+                const tag = document.createElement('div');
+                tag.style.cssText = "margin-top:10px; font-size:0.9rem; color:#666;";
+                tag.innerText = "Answered";
+                card.appendChild(tag);
+
+                app.updateSubProgress(app.activeSubject.id);
+            },
+
+            switchContent: (type, btn) => {
+                document.querySelectorAll('.content-tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                if (type === 'notes') {
+                    document.getElementById('area-notes').style.display = 'block';
+                    document.getElementById('area-quiz').style.display = 'none';
+                } else {
+                    document.getElementById('area-notes').style.display = 'none';
+                    document.getElementById('area-quiz').style.display = 'block';
+                }
+            },
+
+            goBack: () => {
+                app.router(app.user ? 'dashboard' : 'courses');
+            },
+
+            showToast: (msg, type) => {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                toast.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i> ${msg}`;
+                container.appendChild(toast);
+                setTimeout(() => toast.remove(), 3000);
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', app.init);
+    </script>
+</body>
+</html>
